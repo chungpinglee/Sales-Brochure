@@ -163,6 +163,17 @@
             <input id="inp-opacity" type="range" min="0" max="92" step="4" value="80" class="flex-1 accent-amber-400">
             <span id="opacity-readout" class="w-9 text-right font-bold text-amber-300">80%</span>
           </div>
+          <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-2.5 space-y-1.5">
+            <div class="text-[11px] font-bold text-amber-200">📋 卡片框架顯示版本（可複選，套用至所有圖卡）</div>
+            <label class="flex items-center gap-2 text-xs text-slate-100 cursor-pointer select-none">
+              <input id="chk-hide-reminder" type="checkbox" class="w-3.5 h-3.5 rounded accent-amber-400 cursor-pointer">
+              <span>1. 沒有「貼心使用小提醒」整個框架內容</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-100 cursor-pointer select-none">
+              <input id="chk-hide-voucher" type="checkbox" class="w-3.5 h-3.5 rounded accent-amber-400 cursor-pointer">
+              <span>2. 沒有「專屬電子禮券領取」框架內容</span>
+            </label>
+          </div>
         </div>
 
         <div class="border-t border-white/10 pt-3 space-y-2.5">
@@ -230,9 +241,8 @@
               <div class="relative w-full h-[220px] rounded-2xl shadow-2xl overflow-visible" id="envelope-body">
                 <!-- 信封主體 -->
                 <div id="env-base" class="absolute inset-0 rounded-2xl border-2 border-amber-300/60 shadow-inner flex flex-col items-center justify-end pb-6 px-4 text-center">
-                  <div class="text-xs tracking-widest text-amber-200/90 uppercase font-bold mb-1">EXCLUSIVE GIFT CARD</div>
                   <div class="serif-tc text-xl font-black text-white">致 <span id="env-recipient-name">王小明</span> 專屬祝福</div>
-                  <div class="text-xs text-amber-100/80 mt-1.5">輕點蠟封開啟您的專屬賀卡與禮券</div>
+                  <div class="text-xs text-amber-100/80 mt-1.5">輕點蠟封開啟您的專屬賀卡</div>
                 </div>
                 <!-- 信封上蓋 -->
                 <div id="envelope-flap" class="envelope-flap absolute top-0 left-0 right-0 h-[118px] rounded-t-2xl overflow-hidden">
@@ -296,7 +306,7 @@
               </div>
 
               <!-- 下半部：電子禮券領取區（支援單張與多張禮券） -->
-              <div class="mt-3.5 rounded-xl p-3.5 text-center border card-post-item" style="background:#fffcf4;border-color:#d4af65;">
+              <div id="card-voucher-section" class="mt-3.5 rounded-xl p-3.5 text-center border card-post-item" style="background:#fffcf4;border-color:#d4af65;">
                 <div class="text-xs font-extrabold tracking-wider mb-2" style="color:#8b1e16;">🎁 專屬電子禮券領取</div>
                 <div id="card-vouchers-container" class="space-y-2">
                   <a id="card-voucher-btn" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer"
@@ -586,7 +596,9 @@
         opened: false,
         isClientMode: false,
         bgFallbackActive: false,
-        soundEnabled: true
+        soundEnabled: true,
+        hideReminder: false,
+        hideVoucher: false
       };
 
       function escapeHtml(str) {
@@ -641,6 +653,8 @@
             if (saved.customBgUrl !== undefined) state.customBgUrl = String(saved.customBgUrl);
             if (saved.footerHint !== undefined) state.footerHint = String(saved.footerHint);
             if (saved.textPosition !== undefined) state.textPosition = String(saved.textPosition);
+            if (saved.hideReminder !== undefined) state.hideReminder = Boolean(saved.hideReminder);
+            if (saved.hideVoucher !== undefined) state.hideVoucher = Boolean(saved.hideVoucher);
             if (saved.textTheme !== undefined) state.textTheme = String(saved.textTheme);
             if (saved.opacity !== undefined) state.opacity = Number(saved.opacity);
           }
@@ -724,6 +738,10 @@
             }
             if (decoded.op !== undefined) state.opacity = Number(decoded.op);
             else if (decoded.opacity !== undefined) state.opacity = Number(decoded.opacity);
+            if (decoded.nr !== undefined) state.hideReminder = Boolean(decoded.nr);
+            else if (decoded.hideReminder !== undefined) state.hideReminder = Boolean(decoded.hideReminder);
+            if (decoded.nv !== undefined) state.hideVoucher = Boolean(decoded.nv);
+            else if (decoded.hideVoucher !== undefined) state.hideVoucher = Boolean(decoded.hideVoucher);
           }
         }
       } catch (e) {}
@@ -743,7 +761,10 @@
         clientReplayBar: document.getElementById('client-replay-bar'),
         btnClientReplay: document.getElementById('btn-client-replay'),
         cardHero: document.getElementById('card-hero'),
+        cardVoucherSection: document.getElementById('card-voucher-section'),
         cardVouchersContainer: document.getElementById('card-vouchers-container'),
+        chkHideReminder: document.getElementById('chk-hide-reminder'),
+        chkHideVoucher: document.getElementById('chk-hide-voucher'),
         editorPanel: document.getElementById('editor-panel'),
         stageCol: document.getElementById('stage-col'),
         stageBg: document.getElementById('stage-bg'),
@@ -1052,6 +1073,8 @@
         els.inpBgUrl.value = state.customBgUrl;
         els.inpOpacity.value = String(state.opacity);
         els.opacityReadout.textContent = state.opacity + '%';
+        if (els.chkHideReminder) els.chkHideReminder.checked = Boolean(state.hideReminder);
+        if (els.chkHideVoucher) els.chkHideVoucher.checked = Boolean(state.hideVoucher);
       }
 
       function renderCardGallery() {
@@ -1166,6 +1189,8 @@
         els.cardSignature.textContent = state.sig;
         els.cardSignature.style.color = titleCol;
         els.cardSignature.style.borderColor = nameBorder;
+        if (els.cardReminderBox) els.cardReminderBox.classList.toggle('hidden', Boolean(state.hideReminder));
+        if (els.cardVoucherSection) els.cardVoucherSection.classList.toggle('hidden', Boolean(state.hideVoucher));
 
         const list = (Array.isArray(state.vouchers) && state.vouchers.length > 0)
           ? state.vouchers
@@ -1250,26 +1275,26 @@
           }, '+=0.05');
         }
 
-        // 6. 貼心使用小提醒：外框與「貼心使用小提醒」標題先一次出現
-        if (els.cardReminderBox) {
-          tl.to(els.cardReminderBox, {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.38,
-            ease: 'power2.out'
-          }, '+=0.08');
-        }
-
-        // 7. 貼心使用小提醒下方文字分段落依序出現
-        if (document.querySelector('.reminder-para-item')) {
-          tl.to('.reminder-para-item', {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.42,
-            stagger: 0.36,
-            ease: 'power2.out'
-          }, '+=0.14');
+        // 6 & 7. 貼心使用小提醒（僅在未勾選隱藏時執行動畫）
+        if (!state.hideReminder) {
+          if (els.cardReminderBox) {
+            tl.to(els.cardReminderBox, {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.38,
+              ease: 'power2.out'
+            }, '+=0.08');
+          }
+          if (document.querySelector('.reminder-para-item')) {
+            tl.to('.reminder-para-item', {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.42,
+              stagger: 0.36,
+              ease: 'power2.out'
+            }, '+=0.14');
+          }
         }
 
         // 8. 分隔線、署名與禮券按鈕依序柔和呈現
@@ -1353,14 +1378,16 @@
         activeTimeline = gsap.timeline({
           onComplete: function () {
             if (state.isClientMode && els.clientReplayBar) els.clientReplayBar.classList.remove('hidden');
-            pulseTween = gsap.to("#card-vouchers-container .voucher-cta", {
-              scale: 1.03,
-              boxShadow: '0 0 22px rgba(251, 191, 36, 0.65)',
-              duration: 0.9,
-              repeat: -1,
-              yoyo: true,
-              ease: 'sine.inOut'
-            });
+            if (!state.hideVoucher && document.querySelector('#card-vouchers-container .voucher-cta')) {
+              pulseTween = gsap.to("#card-vouchers-container .voucher-cta", {
+                scale: 1.03,
+                boxShadow: '0 0 22px rgba(251, 191, 36, 0.65)',
+                duration: 0.9,
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut'
+              });
+            }
           }
         });
         activeTimeline
@@ -1594,6 +1621,20 @@
       bindLiveInput(els.inpAmount, 'amount');
       bindLiveInput(els.inpBgUrl, 'customBgUrl');
       bindLiveInput(els.inpOpacity, 'opacity', true);
+      if (els.chkHideReminder) {
+        els.chkHideReminder.addEventListener('change', function () {
+          state.hideReminder = Boolean(els.chkHideReminder.checked);
+          applyVisuals();
+          if (state.opened) playCardOnlyAnimation();
+        });
+      }
+      if (els.chkHideVoucher) {
+        els.chkHideVoucher.addEventListener('change', function () {
+          state.hideVoucher = Boolean(els.chkHideVoucher.checked);
+          applyVisuals();
+          if (state.opened) playCardOnlyAnimation();
+        });
+      }
 
       document.getElementById('btn-copy-demo-param').addEventListener('click', function () {
         const payload = {
@@ -1608,7 +1649,9 @@
           amount: state.amount,
           voucherUrl: state.voucherUrl,
           customBgUrl: state.customBgUrl,
-          opacity: state.opacity
+          opacity: state.opacity,
+          nr: state.hideReminder ? 1 : 0,
+          nv: state.hideVoucher ? 1 : 0
         };
         const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
         const sampleUrl = 'https://你的專屬網域/' + getCurrentHtmlFilename() + '?d=' + encoded;
@@ -1687,6 +1730,8 @@
             textPosition: state.textPosition,
             textTheme: state.textTheme,
             opacity: state.opacity,
+            hideReminder: Boolean(state.hideReminder),
+            hideVoucher: Boolean(state.hideVoucher),
             themeTexts: themeTexts,
             cardTexts: cardTexts,
             cloudPresets: CLOUD_PRESETS
