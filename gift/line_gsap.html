@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>專屬 LINE 動態電子禮券賀卡（GSAP 動畫預覽版）</title>
+  <title>專屬祝福賀卡</title>
+  <meta name="description" content="點擊開啟您的專屬祝福賀卡">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="專屬祝福賀卡">
+  <meta property="og:description" content="點擊開啟您的專屬祝福賀卡">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <style>
@@ -442,8 +446,11 @@
       ];
 
       function findPresetById(pid) {
+        if (!pid) return null;
         for (let i = 0; i < CLOUD_PRESETS.length; i++) {
-          if (CLOUD_PRESETS[i].id === pid) return CLOUD_PRESETS[i];
+          if (CLOUD_PRESETS[i].id === pid || (CLOUD_PRESETS[i].legacyId && CLOUD_PRESETS[i].legacyId === pid)) {
+            return CLOUD_PRESETS[i];
+          }
         }
         return null;
       }
@@ -494,7 +501,19 @@
         if (data.defaults && data.defaults.signature && !state.isClientMode) {
           state.sig = String(data.defaults.signature);
         }
-        if (!state.isClientMode) {
+        if (state.isClientMode && clientUrlOverrides && clientUrlOverrides.p) {
+          const cp = findPresetById(clientUrlOverrides.p);
+          if (cp) {
+            state.activePresetId = cp.id;
+            if (!clientUrlOverrides.t && THEMES[cp.themeId]) state.themeId = cp.themeId;
+            if (!clientUrlOverrides.bg && cp.url) state.customBgUrl = cp.url;
+            if (!clientUrlOverrides.ti) state.title = cp.title;
+            if (!clientUrlOverrides.l1) state.line1 = cp.line1;
+            if (!clientUrlOverrides.l2) state.line2 = cp.line2;
+            if (!clientUrlOverrides.l3) state.line3 = cp.line3;
+            applyVisuals();
+          }
+        } else if (!state.isClientMode) {
           const cur = findPresetById(state.activePresetId) || findPresetByBgUrl(state.customBgUrl) || CLOUD_PRESETS[0];
           if (cur) {
             state.activePresetId = cur.id;
@@ -680,7 +699,8 @@
       }
       const SHORT_THEME_MAP = { b: 'birthday', y: 'year_end', f: 'three_festivals', p: 'project_care' };
 
-      // 解析網址 ?d= 參數（相容方案 A 超精簡編碼與舊版格式；正式客戶模式自動隱藏控制台）
+      let clientUrlOverrides = null;
+      // 解析網址 ?d= 參數（支援極簡 p 圖卡 ID 編碼與舊版格式；正式客戶模式自動隱藏控制台）
       try {
         const params = new URLSearchParams(window.location.search);
         const d = params.get('d') || (typeof window.__GAS_D__ === 'string' ? window.__GAS_D__ : '');
@@ -688,14 +708,33 @@
           const decoded = JSON.parse(decodeUrlSafeBase64(d));
           if (decoded && typeof decoded === 'object') {
             state.isClientMode = true;
-            const resolvedTheme = decoded.t ? SHORT_THEME_MAP[decoded.t] : decoded.themeId;
+            clientUrlOverrides = {
+              p: decoded.p ? String(decoded.p) : '',
+              t: Boolean(decoded.t || decoded.themeId),
+              bg: Boolean(decoded.bg || decoded.customBgUrl),
+              ti: Boolean(decoded.ti || decoded.title),
+              l1: decoded.l1 !== undefined || decoded.line1 !== undefined,
+              l2: decoded.l2 !== undefined || decoded.line2 !== undefined,
+              l3: decoded.l3 !== undefined || decoded.line3 !== undefined
+            };
+            const presetByParam = decoded.p ? findPresetById(String(decoded.p)) : null;
+            const resolvedTheme = decoded.t
+              ? SHORT_THEME_MAP[decoded.t]
+              : (decoded.themeId || (presetByParam ? presetByParam.themeId : ''));
             if (resolvedTheme && THEMES[resolvedTheme]) {
               state.themeId = resolvedTheme;
-              // 先套用該主題的預設文案，若網址有自訂文字再覆蓋
               state.title = THEMES[resolvedTheme].title;
               state.line1 = THEMES[resolvedTheme].line1;
               state.line2 = THEMES[resolvedTheme].line2;
               state.line3 = THEMES[resolvedTheme].line3;
+            }
+            if (presetByParam) {
+              state.activePresetId = presetByParam.id;
+              state.customBgUrl = presetByParam.url;
+              state.title = presetByParam.title;
+              state.line1 = presetByParam.line1;
+              state.line2 = presetByParam.line2;
+              state.line3 = presetByParam.line3;
             }
             if (decoded.n || decoded.name) state.name = String(decoded.n || decoded.name);
             if (decoded.sg || decoded.sig) state.sig = String(decoded.sg || decoded.sig);
@@ -725,8 +764,8 @@
             }
             if (decoded.bg) state.customBgUrl = expandDriveBgUrl(decoded.bg);
             else if (decoded.customBgUrl) state.customBgUrl = String(decoded.customBgUrl);
-            else state.customBgUrl = '';
-            const matchedPreset = findPresetByBgUrl(state.customBgUrl);
+            else if (!presetByParam) state.customBgUrl = '';
+            const matchedPreset = presetByParam || findPresetByBgUrl(state.customBgUrl);
             if (matchedPreset) {
               state.activePresetId = matchedPreset.id;
               if (!decoded.ti && !decoded.title) state.title = matchedPreset.title;
@@ -1637,23 +1676,28 @@
       }
 
       document.getElementById('btn-copy-demo-param').addEventListener('click', function () {
-        const payload = {
-          themeId: state.themeId,
-          name: state.name,
-          sig: state.sig,
-          title: state.title,
-          line1: state.line1,
-          line2: state.line2,
-          line3: state.line3,
-          store: state.store,
-          amount: state.amount,
-          voucherUrl: state.voucherUrl,
-          customBgUrl: state.customBgUrl,
-          opacity: state.opacity,
-          nr: state.hideReminder ? 1 : 0,
-          nv: state.hideVoucher ? 1 : 0
-        };
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const curP = findPresetById(state.activePresetId);
+        const payload = { n: state.name || '貴賓' };
+        if (curP) {
+          payload.p = curP.id;
+          if (state.title !== curP.title) payload.ti = state.title;
+          if (state.line1 !== curP.line1) payload.l1 = state.line1;
+          if (state.line2 !== curP.line2) payload.l2 = state.line2;
+          if (state.line3 !== curP.line3) payload.l3 = state.line3;
+        } else {
+          payload.t = ({ birthday: 'b', year_end: 'y', three_festivals: 'f', project_care: 'p' })[state.themeId] || 'p';
+          if (state.customBgUrl) payload.bg = state.customBgUrl;
+          payload.ti = state.title;
+          payload.l1 = state.line1;
+          payload.l2 = state.line2;
+          payload.l3 = state.line3;
+        }
+        if (state.sig && state.sig !== '南山人壽 李仲平') payload.sg = state.sig;
+        if (state.opacity !== 80 && state.opacity !== 82) payload.op = state.opacity;
+        if (state.hideReminder) payload.nr = 1;
+        if (state.hideVoucher) payload.nv = 1;
+        else if (state.voucherUrl) payload.v = [[state.store || '7-11', state.amount || '100元', state.voucherUrl]];
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         const sampleUrl = 'https://你的專屬網域/' + getCurrentHtmlFilename() + '?d=' + encoded;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(sampleUrl).then(function () {
@@ -1813,7 +1857,7 @@
         if (els.stageBg) {
           els.stageBg.className = 'perspective-stage relative w-full min-h-[100dvh] sm:min-h-[640px] rounded-none sm:rounded-[24px] overflow-x-hidden flex flex-col items-center justify-center px-3.5 py-6 sm:p-5';
         }
-        document.title = (state.name ? state.name + ' 的專屬動態禮券賀卡' : '專屬動態禮券賀卡');
+        document.title = (state.name ? state.name + ' 專屬祝福賀卡' : '專屬祝福賀卡');
       }
 
       renderCardGallery();
