@@ -1,0 +1,92 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-12-27",
+  "defaults": {
+    "signature": "南山人壽 李仲平",
+    "reminderTitle": "貼心使用小提醒",
+    "reminder1Title": "手機螢幕亮度請開最大",
+    "reminder1Desc": "結帳出示條碼時掃描會更順暢。",
+    "reminder2Title": "禮券請儘速使用完畢",
+    "reminder2Desc": "最好一次折抵用完，別留餘額喔！"
+  },
+  "presets": [
+    {
+      "id": "birthday_cake",
+      "legacyId": "cloud_bday_cake",
+      "label": "🎂 生日蛋糕",
+      "tag": "生日禮",
+      "themeId": "birthday",
+      "themeType": "birthday",
+      "url": "https://drive.google.com/file/d/1Cnb5vOHUr1uIuloETNMZA9gpQw-xopgY/view?usp=drivesdk",
+      "title": "🎂 祝您生日快樂・平安健康",
+      "line1": "在這屬於您的特別日子裡，",
+      "line2": "獻上一份小小的生日心意與祝福，",
+      "line3": "願您新的一歲事事順心、天天開心！"
+    },
+    {
+      "id": "dragon_boat",
+      "legacyId": "cloud_dragonboat",
+      "label": "🐉 端午龍舟",
+      "tag": "三節禮",
+      "themeId": "three_festivals",
+      "themeType": "three_festivals",
+      "url": "https://drive.google.com/file/d/1qgJwG18jM5nURbLEYeowg6gQFJKFy3r3/view",
+      "title": "🐉 端午安康・粽夏平安",
+      "line1": "五月端陽粽飄香，龍舟競渡慶安康，",
+      "line2": "感謝您一路以來的信任與支持，",
+      "line3": "祝福您與家人端午佳節愉快、闔家平安！"
+    },
+    {
+      "id": "mid_autumn",
+      "legacyId": "cloud_midautumn",
+      "label": "🌕 中秋明月",
+      "tag": "三節禮",
+      "themeId": "three_festivals",
+      "themeType": "three_festivals",
+      "url": "https://drive.google.com/file/d/1juaebpeBTvPRLXXglthRARELxlCCC_4x/view",
+      "title": "🌕 花好月圓・中秋佳節愉快",
+      "line1": "月圓人團圓，桂花飄香表心意，",
+      "line2": "奉上中秋專屬電子小禮，",
+      "line3": "祝您中秋佳節愉快、闔家平安圓滿！"
+    },
+    {
+      "id": "lunar_new_year",
+      "legacyId": "cloud_cny_firecracker",
+      "label": "🧨 春節炮竹",
+      "tag": "年節禮",
+      "themeId": "year_end",
+      "themeType": "year_end",
+      "url": "https://drive.google.com/file/d/1aFCH6EhlCUePTH9XyJXL-JJ6awpoO8d2/view?usp=drivesdk",
+      "title": "🧨 恭賀新禧・新春納福",
+      "line1": "爆竹聲中迎新春，萬象更新好運來，",
+      "line2": "感謝您一直以來的支持與肯定，",
+      "line3": "敬祝您新春大吉、財源廣進、平安順心！"
+    },
+    {
+      "id": "annual_gratitude",
+      "legacyId": "cloud_gratitude_gift",
+      "label": "🎁 感恩禮物",
+      "tag": "年節禮",
+      "themeId": "year_end",
+      "themeType": "all",
+      "url": "https://drive.google.com/file/d/1MWemO_DhO-1eHBCGN4chWzERVj_wGt3p/view?usp=drivesdk",
+      "title": "預祝您2027 新年快樂・感謝有您",
+      "line1": "感謝這一直以來的信任與支持，",
+      "line2": "奉上年度感恩禮，",
+      "line3": "祝您新的一年平安順心、萬事如意！"
+    },
+    {
+      "id": "christmas_reindeer",
+      "legacyId": "cloud_xmas_reindeer",
+      "label": "🦌 聖誕麋鹿",
+      "tag": "專案禮",
+      "themeId": "project_care",
+      "themeType": "all",
+      "url": "https://drive.google.com/file/d/16IcXyzy-1Y_-7xFwRTBntegFfUlxy3_y/view",
+      "title": "🦌 聖誕快樂・溫馨祝福",
+      "line1": "叮叮噹噹迎佳節，麋鹿馬車載滿暖心意，",
+      "line2": "感謝您這一年的相伴與信賴，",
+      "line3": "祝您聖誕快樂、平安喜樂、幸福滿盈！"
+    }
+  ]
+}
